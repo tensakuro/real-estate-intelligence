@@ -8,6 +8,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 import xgboost as xgb
+import mlflow
 
 df = pd.read_csv("data/processed/featured.csv")
 
@@ -62,6 +63,8 @@ kfold = KFold(n_splits=5, shuffle=True, random_state=42)
 
 results = []
 
+mlflow.set_experiment("real-estate-baseline-models")
+
 for name, model in models.items():
     pipeline = Pipeline(steps=[
         ("preprocessor", preprocessor),
@@ -77,6 +80,13 @@ for name, model in models.items():
     mae = -cv_results["test_neg_mean_absolute_error"].mean()
     rmse = -cv_results["test_neg_root_mean_squared_error"].mean()
     r2 = cv_results["test_r2"].mean()
+
+    with mlflow.start_run(run_name=name):
+        mlflow.log_param("model_type", name)
+        mlflow.log_param("n_features", X.shape[1])
+        mlflow.log_metric("cv_mae", mae)
+        mlflow.log_metric("cv_rmse", rmse)
+        mlflow.log_metric("cv_r2", r2)
 
     results.append({"Model": name, "CV MAE": mae, "CV RMSE": rmse, "R2": r2})
     print(f"{name}: MAE={mae:.4f}  RMSE={rmse:.4f}  R2={r2:.4f}")
