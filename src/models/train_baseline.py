@@ -12,8 +12,15 @@ import xgboost as xgb
 df = pd.read_csv("data/processed/featured.csv")
 
 # Features and target
+# numeric_features = ["bedrooms", "area_sqft", "distance_to_metro",
+#                      "distance_to_hospital", "distance_to_school", "neighborhood_price"]
+
 numeric_features = ["bedrooms", "area_sqft", "distance_to_metro",
-                     "distance_to_hospital", "distance_to_school", "neighborhood_price"]
+                     "distance_to_hospital", "distance_to_school",
+                     "neighborhood_price", "amenity_count",
+                     "has_water_front", "has_smart_home", "has_private_garage",
+                     "has_bar_lounge", "has_fingerprint_access",
+                     "has_health_club_with_steam___jaccuzi", "has_theme_based_architectures"]
 categorical_features = ["property_type", "seller_type"]
 
 print("Missing values per column:")
